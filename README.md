@@ -76,9 +76,8 @@ This is an iOS port of [clawd-usage-winwidget](https://github.com/Enhed/clawd-us
 1. `probe.py` runs `claude -p /usage` with your existing Claude Code login and parses the session, weekly
    and Fable percentages and their reset times into JSON. A run reports `total_cost_usd: 0` and
    `num_turns: 0`.
-2. `publish.sh` runs from cron every minute. Within that minute it probes about every 15 seconds and
-   uploads to a secret GitHub Gist only when the numbers change, or after 5 minutes without an upload, so
-   the widget can tell fresh data from stale.
+2. `publish.sh` runs from cron every 5 minutes. It probes once and uploads to a secret GitHub Gist, so the
+   widget can tell fresh data from stale.
 3. `widget.js` fetches the Gist, bypassing GitHub's cache, and draws the widget. A failed fetch falls back
    to the last numbers, marked as stale.
 
@@ -128,7 +127,7 @@ echo <gist-id> > ~/.cache/claude-usage/gist-id
 **Schedule it** with `crontab -e`:
 
 ```cron
-* * * * * $HOME/claude-usage-iOS-widget/publish.sh > $HOME/.cache/claude-usage/publish.log 2>&1
+*/5 * * * * $HOME/claude-usage-iOS-widget/publish.sh > $HOME/.cache/claude-usage/publish.log 2>&1
 ```
 
 The job runs headless. It opens no terminal and adds nothing to your Claude Code sessions.

@@ -57,7 +57,8 @@ if __name__ == "__main__":
         test()
         sys.exit()
     # Argument array, not a shell string: some shells rewrite "/usage" into a path and it hits the model.
-    r = subprocess.run(["claude", "-p", "/usage", "--output-format", "text", "--no-session-persistence"],
+    # --safe-mode: no plugins, hooks or MCP servers. They cost CPU and leave log files behind on every run.
+    r = subprocess.run(["claude", "-p", "/usage", "--output-format", "text", "--no-session-persistence", "--safe-mode"],
                        capture_output=True, text=True, timeout=60)
     data = parse(r.stdout, datetime.now().astimezone())
     if "session" not in data and "week" not in data:
